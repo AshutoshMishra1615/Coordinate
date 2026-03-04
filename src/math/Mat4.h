@@ -35,6 +35,18 @@ struct Mat4 {
         return result;
     }
 
+    // Orthographic projection (used when isOrtho = true)
+    static Mat4 ortho(float left, float right, float bottom, float top, float zNear, float zFar) {
+        Mat4 result{};
+        result.m = {
+            2.0f/(right-left),               0.0f,                            0.0f,                          0.0f,
+            0.0f,                            2.0f/(top-bottom),               0.0f,                          0.0f,
+            0.0f,                            0.0f,                           -2.0f/(zFar-zNear),             0.0f,
+            -(right+left)/(right-left), -(top+bottom)/(top-bottom), -(zFar+zNear)/(zFar-zNear),  1.0f
+        };
+        return result;
+    }
+
     // Gauss-Jordan 4×4 matrix inverse (used for mouse ray unprojection)
     static Mat4 inverse(const Mat4& in) {
         float a[4][8]{};

@@ -17,7 +17,11 @@
 8. [main.cpp — The Brain of the Application](#8-maincpp--the-brain-of-the-application)
 9. [The UI Panels](#9-the-ui-panels)
 10. [Feature Deep-Dives](#10-feature-deep-dives)
-11. [Ideas for New Features](#11-ideas-for-new-features)
+11. [FDTD Solver](#11-fdtd-solver)
+12. [Laplace / Poisson Solver](#12-laplace--poisson-solver)
+13. [Transmission Line Simulator](#13-transmission-line-simulator)
+14. [Keyboard Shortcuts](#14-keyboard-shortcuts)
+15. [Ideas for New Features](#15-ideas-for-new-features)
 
 ---
 
@@ -27,14 +31,21 @@ This is an **Electromagnetism (EM) Simulator** — a program that lets you:
 
 - Place virtual electromagnetic objects in 3D space (charged spheres, wires, magnets, solenoids, etc.)
 - See the electric field (**E**) lines and magnetic field (**B**) lines drawn in 3D
-- Probe the exact field value at any point in space
+- Probe the exact field value at any point in space with live **sparkline history graphs**
 - Give objects a velocity so they move over time (simulate)
 - Watch the **Lorentz force** push charged objects around based on each other's fields
 - Fire **test particles** through a field and watch them curve
 - See a **2D field heat map** — a colour slice showing field strength across a plane
-- Visualize animated EM wave propagation
-- **Save and load scenes** to/from a text file
-- **Export a screenshot** (TGA format, no extra dependencies)
+- Visualize animated EM wave propagation with **Poynting vector** arrows
+- **Save and load scenes** via a native file picker dialog
+- **Export a screenshot** (TGA format) via a native file picker dialog
+- **Export field samples along a line** to CSV for further analysis
+- Load a **preset scene** (dipole, capacitor, solenoid, antenna…) in one click
+- Run a **2-D FDTD EM wave solver** with CPML absorbing boundaries, dielectric/conducting obstacles, and 7 built-in presets (point source, double slit, waveguide, dielectric lens, cavity resonator, wave reflection/refraction, skin depth in conductor)
+- Solve **2-D Laplace/Poisson equations** with SOR over-relaxation, arbitrary conductor BCs, real-time φ potential colour map, and E-field arrow overlay — 4 presets (parallel-plate capacitor, coaxial cable, fringing fields, point charge)
+- Simulate **1-D transmission line FDTD** (CW or Gaussian-pulse source, 4 load types: matched/open/short/resistive) with live V(z) and I(z) plots, standing-wave ratio readout, and reflection-coefficient measurement — 4 presets
+- Verify **Gauss's Law** live: place a virtual closed sphere anywhere, integrate **E·dA** over a Fibonacci-sphere point distribution, multiply by ε₀ to get the enclosed charge Q_enc, and compare to the actual sum of charges inside
+- **Undo / redo** any scene change (64-level stack, Ctrl+Z / Ctrl+Y)
 - Use Cartesian, Spherical, or Cylindrical coordinate systems interchangeably
 
 It is **interactive**: run it as a window you can orbit with the mouse.
@@ -46,7 +57,7 @@ It is **interactive**: run it as a window you can orbit with the mouse.
 ```
 Coordinate/
 │
-├── CMakeLists.txt          ← Build instructions
+├── CMakeLists.txt          ← Build instructions (GLOB_RECURSE auto-picks new .cpp files)
 ├── DOCUMENTATION.md        ← This file
 │
 ├── build/                  ← Created by CMake
@@ -57,7 +68,9 @@ Coordinate/
 │   └── imgui/              ← Immediate Mode GUI library
 │
 └── src/
-    ├── main.cpp            ← Entry point + all UI logic (~1850 lines)
+    ├── main.cpp            ← Entry point + all UI logic (~3600 lines)
+    ├── FileDialogs.h       ← Native file picker API  (fd::saveFileDialog / fd::openFileDialog)
+    ├── FileDialogs.cpp     ← Python/tkinter backend (writes temp script, captures stdout)
     ├── math/
     │   ├── Vec3.h
     │   ├── Mat4.h
@@ -65,7 +78,13 @@ Coordinate/
     │   └── CoordinateTransforms.cpp
     ├── simulation/
     │   ├── EMSimulation.h
-    │   └── EMSimulation.cpp
+    │   ├── EMSimulation.cpp
+    │   ├── FDTDSolver.h      ← 2-D TM_z Yee FDTD + CPML structs
+    │   ├── FDTDSolver.cpp    ← step(), CPML update, colourmap, 7 presets
+    │   ├── PoissonSolver.h   ← 2-D SOR Laplace/Poisson structs + PoissonBC
+    │   ├── PoissonSolver.cpp ← red-black SOR, E-field, blue-white-red colourmap
+    │   ├── TLSolver.h        ← 1-D FDTD transmission-line struct
+    │   └── TLSolver.cpp      ← telegrapher step, Mur ABC, load BCs, reflCoeff/swr
     └── rendering/
         ├── SimpleRenderer.h
         └── SimpleRenderer.cpp
@@ -245,7 +264,7 @@ fragColor = vec4(colour, 1.0);
 
 ## 8. main.cpp — The Brain
 
-~1850 lines. Handles all UI, camera, scene management, field-line tracing, and new feature rendering.
+~2350 lines. Handles all UI, camera, scene management, field-line tracing, undo/redo, file dialogs, and all rendering passes.
 
 ### Helper Functions (anonymous namespace)
 
@@ -265,31 +284,48 @@ fragColor = vec4(colour, 1.0);
 | `renderTestParticles()` | Fading trail lines + current position point |
 | `struct HeatMap` | Plane config: center, normal, size, resolution, field kind |
 | `renderHeatMap()` | Grid sample → magnitude → `heatColor` → `addPoint` |
+| `struct GaussSurface` | Gaussian surface: center, radius, samples, flux, qEnc |
+| `renderGaussSurface()` | Three orthogonal great circles; colour by Q_enc sign (orange/cyan/grey) |
+| `struct PoyntingViz` | Poynting slice: center, normal, size, resolution, scale, autoScale |
 | `saveTGA()` | `glReadPixels` + 18-byte TGA header + BGR pixels |
 | `saveScene()` | OBJECT/WAVE text blocks → file |
 | `loadScene()` | Parse file → restore scene |
+| `struct SceneSnapshot` | Full copy of objects + waves for undo/redo |
+| `snapshotScene` lambda | Capture current state into a `SceneSnapshot` |
+| `pushUndo` lambda | Snapshot → `undoStack`; clear `redoStack` |
+| `restoreSnapshot` lambda | Write snapshot back into simulation + waves |
+| `doUndo` / `doRedo` lambdas | Pop from undo/redo stacks, swap with current |
+| `loadPreset(n)` lambda | Push undo, clear scene, build one of 5 preset configurations |
 
 ### Main Loop
 
 ```
 Each frame:
 1. glfwPollEvents()
-2. processMouseCamera()         ← orbit/pan/zoom
-3. if isSimulating:
+2. Keyboard shortcuts (Del, Ctrl+Z/Y/D/N, Ctrl+S/O)
+3. processMouseCamera()          ← orbit/pan/zoom
+4. if isSimulating:
      stepTestParticles(...)
      stepTimeWithForces(dt)  or  stepTime(dt)
-4. ImGui panels
-5. 3D render:
+     probeHistE / probeHistB ring-buffer push  (sparklines)
+5. if fdtd.running:    step FDTD,  upload Ez texture
+   if poisson.running: SOR iterate, upload φ texture
+   if tline.running:   step TLine, updatePlot()
+   if gaussSurface.visible: Fibonacci-sphere flux → qEnc
+6. ImGui panels (menu bar + all docked panels)
+7. 3D render:
      drawAxes(), drawObjectInScene() × all
      renderFieldLines()  (E pass)
      renderFieldLines()  (B pass)
      renderEMWaves()
-     renderHeatMap()     (if visible)
-     renderTestParticles() (if visible)
+     renderHeatMap()          (if visible)
+     renderPoynting()         (if visible)
+     renderGaussSurface()     (if visible)
+     renderTestParticles()    (if visible)
      renderer.render(vp)
-6. ImGui overlay
-7. if doScreenshot → saveTGA()
-8. glfwSwapBuffers()
+8. ImGui overlay + FPS counter
+9. if doScreenshot → saveTGA(ssPath)
+10. glfwSwapBuffers()
 ```
 
 ### Camera (Spherical Orbit)
@@ -340,12 +376,64 @@ Euler integration from seed points; stops when `distance_from_origin > bounds` o
 **File**
 | Item | Effect |
 |---|---|
-| Scene path + Save Scene | Write all objects+waves to `.em` text file |
-| Open Scene | Load `.em` file (clears current scene) |
-| Screenshot path + Export Screenshot | Capture TGA at end of this frame |
-| New Scene | Clear everything |
+| Save Scene `Ctrl+S` | Opens native file picker → writes `.em` text file |
+| Open Scene `Ctrl+O` | Opens native file picker → loads `.em` (clears current scene, pushes undo) |
+| Load Preset ▶ | Sub-menu with 5 presets; hover an item for a physics description tooltip |
+| Export CSV… | Sub-menu: set From/To/Steps, pick path, samples E+B along a line segment |
+| Export Screenshot… | Opens native file picker → captures current frame as 24-bit TGA |
+| New Scene `Ctrl+N` | Clear everything (pushes undo) |
+| Exit | Close window |
+
+**Preset scenes** (loaded via **File → Load Preset**):
+
+| Preset | Description |
+|---|---|
+| Two Point Charges | +1 μC and −1 μC charges 4 m apart — classic electric dipole E-field |
+| Parallel Plate Capacitor | Two infinite planes ±σ — uniform E between the plates, fringe fields visible at edges |
+| Solenoid | 20-turn coil, I=5 A, R=1 m — strong uniform B inside, weak dipole field outside |
+| Electric Dipole | Opposite charge pair 1.5 m apart — 1/r³ near-field lobes |
+| Dipole Antenna + EM Wave | Small dipole + co-propagating plane wave; enable Poynting vectors to see S = E×B/μ₀ |
+
+**FDTD presets** (Inspector → FDTD tab → also under **File → Load Preset**):
+
+| Preset | Description |
+|---|---|
+| Point Source | Soft point source in free space; CPML boundaries absorb all outgoing waves |
+| Double Slit | PEC barrier + two apertures — Young's double-slit EM interference fringes |
+| Parallel-Plate Waveguide | Two PEC walls top and bottom; source launches a guided TM mode |
+| Dielectric Lens | Rectangular eps_r=4 block refracts wavefronts (Snell's law of EM) |
+| Cavity Resonator | Closed PEC box excited by a Gaussian pulse; rings at standing-wave resonant TM modes |
+| Reflection/Refraction | Plane wave hitting a dielectric half-space (eps_r=4, n=2); reflected + refracted wave visible |
+| Skin Depth | Plane wave entering a conductor (σ=5 S/m); exponential Ez decay shows skin/penetration depth |
+
+**Laplace / Poisson presets** (Inspector → Laplace tab → also under **File → Load Preset**):
+
+| Preset | Description |
+|---|---|
+| Parallel-Plate Capacitor | Two conductor strips at ±1 V — uniform φ between plates + fringe fields at edges |
+| Coaxial Cable | Inner conductor at +1 V, outer ground — 1/r potential matches analytical coax solution |
+| Fringing Fields | Two offset plates; shows strong fringing fields illustrating real vs ideal capacitor |
+| Point Charge (Poisson) | Non-zero ρ at centre; solves full Poisson equation — 1/r potential verifies Coulomb's Law |
+
+**Transmission Line presets** (Inspector → TLine tab → also under **File → Load Preset**):
+
+| Preset | Description |
+|---|---|
+| Matched Load | Gaussian-modulated pulse (Γ=0); pulse travels forward with zero reflection |
+| Open Circuit | CW source into open end (Γ=+1); full reflection → standing wave, SWR=∞ |
+| Short Circuit | CW source into shorted end (Γ=−1); voltage node at load, SWR=∞ |
+| Resistive Mismatch | CW into ZL=2Z₀ (Γ=+1/3, SWR=2); partial reflection shows amplitude modulation |
 
 **Objects** — one item per type, including Add Solenoid.
+
+**Objects menu** also contains:
+| Item | Effect |
+|---|---|
+| Remove Selected | Delete selected object (pushes undo) |
+| Duplicate | Copy selected object offset +1.5 m on X (pushes undo) |
+| Clear All | Remove every object (pushes undo) |
+| Undo `Ctrl+Z` | Restore previous state |
+| Redo `Ctrl+Y` | Re-apply undone state |
 
 **Simulation**
 | Item | Effect |
@@ -379,18 +467,22 @@ Editable fields for the selected object. Adapts by type:
 | Turns N | **Solenoid** |
 | Mass (kg) | PointCharge, ChargedSphere (for Lorentz sim) |
 
-**Duplicate** (offset +1.5 x) and **Delete** (red) buttons.
+**Duplicate** `Ctrl+D` (offset +1.5 m on X, pushes undo) and **Delete** (red, pushes undo) buttons.
 
 #### Visualization
 
+All sections are **collapsible panels** (click the header arrow to expand/collapse). **Display** and **Camera** are open by default; all others start collapsed.
+
 | Section | Controls |
 |---|---|
-| Layer toggles | Objects, E-lines, B-lines, axes, waves, particles |
-| Field line quality | Seeds/object, step size, max steps, bounds, arrow spacing |
-| Object display | Sphere scale, plane half-size |
-| **Field Heat Map** | Enable, center, normal, size, resolution, field kind, auto-range |
-| Custom Background Field | Uniform E and B vectors |
-| Camera | Readout + preset buttons |
+| **Display** | Objects, E Lines, B Lines, Axes, Grid checkboxes |
+| **Field Lines** | Seeds, Step, Max Steps, Bounds (m), Arrow Spacing |
+| **Object Display** | Sphere Scale, Plane Half-Size |
+| **Field Heat Map** | Enabled toggle, Field combo (\|E\|/\|B\|), Center, Normal, Size, Resolution, Auto-range |
+| **Poynting Vector S=(E×B)/μ₀** | Show Slice, Center, Normal, Size, Resolution, Auto-scale / manual Scale |
+| **Background Field** | Uniform E (V/m), Uniform B (T), Clear button |
+| **Gauss's Law Q=ε₀∮E·dA** | Show Surface, Center, Radius, Samples; live Φ / Q_enc / theory comparison |
+| **Camera** | Yaw/Pitch/Dist readout, Reset, Top View, Front View, Side View |
 
 #### Particles
 - **Show Particles** + **Add Particle**
@@ -403,7 +495,50 @@ List of EM wave objects + per-wave properties.
 #### Camera
 Readout (eye position, target) + Top / Front / Side preset buttons.
 
+#### Laplace
+Controls the 2-D Laplace/Poisson SOR solver:
+
+| Control | Description |
+|---|---|
+| Run / Pause | Toggle continuous SOR iteration |
+| Step | Run exactly `iterPerFrame` SOR sweeps, then stop |
+| Reset | Clear φ and restart from zero (keeps BC definitions) |
+| Grid controls | Nx, Ny cell count; dx cell size; ω over-relaxation factor; iters/frame |
+| BC list | Scrollable list of named conductor rectangles (ix0..ix1, iy0..iy1, voltage) |
+| BC editor | Edit selected BC: position sliders, voltage, active toggle, rename, delete |
+| Apply BCs | Re-stamp all BCs into the fixed-node map and restart from zero |
+| Apply Grid | Resize the grid (clears φ) |
+| Visualization | Auto-range toggle, manual min/max, E-arrow overlay, arrow skip/length sliders |
+| Overlay | Show/hide the φ colour quad on the 3D viewport |
+
+The φ field is a **blue–white–red** texture on the Y=0 plane (blue = min V, red = max V).
+E-arrows are derived by central-differencing: Ex = −∂φ/∂x, Ez = −∂φ/∂z.
+
+#### TLine
+Controls the 1-D transmission-line FDTD solver:
+
+| Control | Description |
+|---|---|
+| Run / Pause | Toggle continuous time stepping |
+| Step | Advance by `stepsPerFrame` steps, then pause |
+| Reset | Zero V and I, restart time counter |
+| Cells N | Number of voltage nodes (50–600) |
+| dz (m) | Spatial step size |
+| L' (H/m) | Distributed inductance per unit length |
+| C' (F/m) | Distributed capacitance per unit length |
+| Steps/frame | Update speed |
+| Source | CW (continuous) or Pulse (Gaussian-modulated); frequency and amplitude |
+| Load | Matched / Open / Short / Resistive (ZL/Z₀ slider appears when Resistive) |
+| Parameters readout | Z₀, vp, λ, total line length |
+| Γ / SWR readout | Measured from standing-wave envelope after 200+ steps |
+| V(z) plot | Blue PlotLines of voltage along the line |
+| I(z) plot | Orange PlotLines of current along the line |
+
 ---
+
+### Toolbar (below menu bar)
+
+Contains quick-add buttons for each object type, ▶/⏸ Run/Pause, simulation time readout, and **Undo / Redo** buttons (greyed out when the stack is empty).
 
 ### Field Probe (bottom strip)
 
@@ -411,6 +546,7 @@ Readout (eye position, target) + Top / Front / Side preset buttons.
 2. Enter three values
 3. **Compute**
 4. Output: all three representations + E vector + B vector + magnitudes
+5. **Sparkline graphs** — 300-sample rolling history of |E| (orange) and |B| (cyan) shown automatically while the simulation is running; useful for watching fields evolve over time or checking oscillation frequency of a wave source.
 
 ---
 
@@ -491,6 +627,84 @@ Colour is computed by `heatColor(t)` where `t = (value - min) / (max - min)`.
 
 ---
 
+### Poynting Vector Slice
+
+Visualises the energy-flux density **S = (E × B) / μ₀** (W/m²) on a flat plane slice through the scene. A uniform grid of sample points is placed on the plane; at each point S is computed and an arrow is drawn proportional to its magnitude and direction.
+
+**Requirements:** both E and B must be nonzero. A stationary point charge has E but B=0, so S=0 everywhere. Combine:
+- Charge + EM wave → radiation reaction field
+- Two moving charges → non-zero cross product
+- Solenoid + oscillating dipole nearby
+
+**Auto-scale** normalises all arrows so the longest equals one grid step. Disable it and set **Scale** manually when comparing frames or scenes.
+
+**UI:** Visualization → **Poynting Vector** panel → Show Slice, Center, Normal, Size, Resolution, Auto-scale.
+
+---
+
+### Gaussian Surface Flux Integrator (Gauss's Law)
+
+Places a virtual closed spherical surface anywhere in the scene, integrates **E·dA** over it using a Fibonacci-sphere point distribution, and reports the **enclosed charge Q_enc = ε₀·Φ** — a live numerical verification of Gauss's Law.
+
+**Algorithm:**
+
+```
+N uniformly-distributed points on a sphere (golden-angle Fibonacci distribution):
+  zₙ = 1 − (2n+1)/N
+  φₙ = π(1+√5)·n
+  n̂ₙ = (√(1−z²)·cosφ,  z,  √(1−z²)·sinφ)
+
+For each sample point pt = center + n̂·radius:
+  E = simulation.sampleAt(pt).electric
+  contribution = (E · n̂) · dA      dA = 4πr²/N
+
+Φ = Σ contributions
+Q_enc = ε₀ · Φ     (ε₀ = 8.854 × 10⁻¹² F/m)
+```
+
+**Structs:**
+```cpp
+struct GaussSurface {
+    bool        visible = false;
+    coord::Vec3 center  {};      // sphere centre (m)
+    float       radius  = 3.0f;  // sphere radius (m)
+    int         samples = 64;    // quadrature points
+    double      flux    = 0.0;   // ∮ E·dA  (V·m)
+    double      qEnc    = 0.0;   // ε₀·Φ   (C)
+};
+```
+
+**Visual:** three orthogonal great circles (XZ, XY, YZ planes) drawn each frame.
+- **Orange** = Q_enc > 0 (net positive enclosed charge)
+- **Cyan**   = Q_enc < 0 (net negative enclosed charge)
+- **Grey**   = Q_enc ≈ 0 (no enclosed charge or cancel-out)
+
+**Accuracy:**
+
+| Samples | Typical error |
+|---|---|
+| 8   | ~15% |
+| 32  | ~3%  |
+| 64  | ~1%  |
+| 256 | ~0.1% |
+
+Error is deterministic (not random) — the Fibonacci distribution converges as 1/N.
+
+**How to use:**
+1. Visualization tab → **Gauss's Law** panel → tick **Show Surface**
+2. Set **Center** to enclose the charges you want
+3. Adjust **Radius** so all intended charges are inside
+4. Live readout: Φ in V·m, Q_enc in C (auto-scaled to μC / nC / pC)
+5. If point charges are inside the sphere, **Theory Q** and **error %** appear automatically
+
+**Good experiments:**
+- Enclose only the + charge of a dipole → Q_enc ≈ +q
+- Enclose both dipole charges → Q_enc ≈ 0 (net charge is zero)
+- Compare Q_enc for a ChargedSphere vs PointCharge at the same position — identical outside
+- Move the sphere so a charge sits on the boundary → Q_enc ≈ q/2
+
+---
+
 ### Lorentz Force Between Objects
 
 Toggle: **Simulation menu → Lorentz Forces (Objects)**.
@@ -508,7 +722,8 @@ When on, `stepTimeWithForces(dt)` is used instead of `stepTime(dt)`:
 
 ### Save & Load Scene
 
-**Save:** File menu → type path → **Save Scene**.  
+**Save:** File → **Save Scene** → a native file picker opens (Python/tkinter backend, no snap dependency). Choose a path; `.em` extension is appended automatically if omitted.
+
 Text format:
 ```
 OBJECT
@@ -525,22 +740,66 @@ frequency=0.5
 END
 ```
 
-**Load:** Type path → **Open Scene** (clears current scene first).  
+**Load:** File → **Open Scene** → native picker → loads file (pushes undo, clears scene first).  
 Field order within blocks doesn't matter; unknown lines are silently skipped.
 
 > Test particles are **not** saved — they are session-only.
+
+### Undo / Redo
+
+Every destructive operation pushes the current scene onto a 64-level undo stack before the change is made:
+
+| Trigger | Operation |
+|---|---|
+| `Ctrl+Z` / Undo button / Objects → Undo | Undo last change |
+| `Ctrl+Y` / Redo button / Objects → Redo | Redo forward |
+| `Del` key | Delete selected object (undoable) |
+| `Ctrl+D` | Duplicate selected object (undoable) |
+| `Ctrl+N` | New scene (undoable) |
+| Drag start | Each drag is one undo step |
+| Shift+drag | Snap to dominant axis; still one undo step |
+| X button on object | Remove object (undoable) |
+| Open/New/Clear/Remove/Duplicate from menus | All push undo |
+
+The redo stack is cleared whenever a new action is taken (standard linear undo behaviour).
+
+### CSV Export
+
+**File → Export CSV…** opens a sub-menu:
+
+1. Set **From (m)** — start point of the sampling line (3D coordinates)
+2. Set **To (m)** — end point
+3. Set **Steps** — number of evenly-spaced sample points (minimum 2)
+4. Click **Choose file & export…** → native file picker → `.csv` extension auto-appended
+
+Output columns: `x, y, z, Ex, Ey, Ez, |E|, Bx, By, Bz, |B|`
+
+**Example use:** sample the B-field along the axis of a solenoid to verify the flat-top uniform-field region.
+
+### Native File Dialogs
+
+`src/FileDialogs.h` / `FileDialogs.cpp` provide:
+
+```cpp
+namespace fd {
+    std::string saveFileDialog(title, defaultPath, filterPattern, filterDesc);
+    std::string openFileDialog(title, defaultPath, filterPattern, filterDesc);
+}
+```
+
+Both return the chosen path (empty string if the user cancelled).
+
+**Backend:** A small Python script is written to a temp file (`/tmp/coord_dlg_XXXXXX.py`) and executed with `python3`. The script uses `tkinter.filedialog` (always available on desktop Linux) and prints the chosen path to stdout. This approach avoids snap-package breakage (the system `zenity` snap has a `libpthread` ABI bug) and avoids any shell-quoting edge cases.
 
 ---
 
 ### Screenshot Export
 
-File menu → set path (e.g. `capture.tga`) → **Export Screenshot**.
+File → **Export Screenshot…** → native file picker → choose path → captured at **end of that frame**.
 
-Captured at the **end of that frame** (after all 3D + ImGui rendering, before the swap) — captures exactly what you see.
-
-**Format:** 24-bit TGA. 18-byte header + raw BGR pixels. No library needed.
+**Format:** 24-bit TGA. 18-byte header + raw BGR pixels. No extra library needed.
 ```bash
-# Convert to PNG:
+# Convert to PNG (ImageMagick):
 convert screenshot.tga screenshot.png
 ```
 
@@ -559,7 +818,392 @@ E arrow along polarisation; B arrow = E × propagation direction. Animates when 
 
 ---
 
-## 11. Ideas for New Features
+## 11. FDTD Solver
+
+The **Finite-Difference Time-Domain (FDTD)** solver is a self-contained 2-D EM wave simulator living inside the Inspector's **FDTD tab**. It solves the real Maxwell curl equations on a discrete Yee grid and displays the Ez field as an animated colour overlay on the 3D viewport's Y=0 plane.
+
+### What it solves
+
+TM_z mode Maxwell equations (in normalised units where ε₀=μ₀=c=1):
+
+```
+∂Hx/∂t = −∂Ez/∂y
+∂Hy/∂t = +∂Ez/∂x
+∂Ez/∂t =  ∂Hy/∂x − ∂Hx/∂y − σ·Ez
+```
+
+Field layout — the **Yee stagger**:
+```
+Ez  at integer  (i,   j  )   — in-plane E
+Hx  at stagger  (i,   j+½)   — H in y-direction
+Hy  at stagger  (i+½, j  )   — H in x-direction
+```
+This stagger is the key to Yee's stability: E and H leapfrog in both space and time, giving second-order accuracy with no numerical dissipation.
+
+### Time step (CFL condition)
+
+Stability requires the CFL criterion:
+
+```
+dt = 0.99 · dx / (c · √2)    (c=1, 2-D)
+```
+
+With `dx = 0.1` world-units this gives `dt ≈ 0.0707`. Each grid cell is 10 cm; a frequency of 0.5 gives wavelength λ = 1/f = 2 m = 20 cells (well-resolved — 20 cells/λ is the standard FDTD accuracy rule).
+
+### CPML absorbing boundaries
+
+Convolutional PML (CPML, Gedney 1996) on all 4 sides with:
+- **10-cell PML** thickness
+- Cubic polynomial conductivity grading
+- Target reflection coefficient R₀ = 10⁻⁸ (−160 dB)
+
+CPML adds 4 auxiliary arrays (`psi_Hxy`, `psi_Hyx`, `psi_Ezx`, `psi_Ezy`). Each step:
+```
+psi_new = b · psi_old  +  c · (raw H or E diff)
+field   = standard update  +  (psi_new term)
+```
+where `b = exp(−σ·dt)` and `c = b − 1` (negative). Outside the PML, `b=1, c=0`, so the standard Yee update is unchanged.
+
+### Materials
+
+Per-cell `eps_r` and `sigma_c` arrays. The E-field update coefficients are:
+```
+Ca = (eps_r/dt − σ/2) / (eps_r/dt + σ/2)     [decay factor]
+Cb = 1 / (dx · (eps_r/dt + σ/2))             [curl coefficient, includes 1/dx]
+```
+`sigma_c ≫ 1` → Ca ≈ −1, Cb ≈ 0 → near-PEC (field is rapidly absorbed each step).
+
+### Source types
+
+| Type | Behaviour |
+|---|---|
+| **Soft CW** | `Ez[src] += A·sin(2πft)` — allows outgoing waves to pass through |
+| **Hard CW** | `Ez[src]  = A·sin(2πft)` — hard wall, reflects incoming waves |
+| **Gaussian pulse** | `Ez[src] += A·exp(−½((t−T₀)/τ)²)·cos(2πft)` — broadband; use for cavity/resonator |
+
+### Visualization
+
+The Ez field is mapped to a **diverging blue–white–red** RGBA texture each frame:
+- `Ez > 0` → white → red (positive field)
+- `Ez < 0` → blue → white (negative field)
+- `Ez = 0` → fully transparent
+
+The texture is rendered as a flat quad on the **Y=0 plane** of the 3D scene using alpha blending, so it overlays the existing field-line visualization.
+
+### Files
+
+| File | Role |
+|---|---|
+| `src/simulation/FDTDSolver.h` | `FDTDSolver`, `FDTDSource`, `FDTDObstacle` structs + API |
+| `src/simulation/FDTDSolver.cpp` | Yee update loop, CPML coefficients, material build, colormap |
+| `src/main.cpp` | GL texture upload, textured quad shader, FDTD tab UI, preset lambda |
+
+---
+
+### How to test the FDTD solver
+
+#### 1. Sanity check — point source radiation
+1. **File → Load Preset → FDTD: Point Source**
+2. Click **Run** in the FDTD tab (or press **Run** and watch the overlay appear on Y=0)
+3. **Expected:** circular wave rings expand outward from the centre, disappear at the edges (no reflections) — confirms CPML is working
+4. Increase **Steps/Frame** to 100 to speed up
+5. Check there are no reflections after ~300 steps
+
+#### 2. Double slit interference (Young's experiment)
+1. **File → Load Preset → FDTD: Double Slit**
+2. Click **Run**
+3. After ~500 steps you should see alternating bright/dark vertical interference fringes on the right side of the barrier
+4. Count the fringes — number ≈ `d·sin(θ)/λ` where d = slit separation, λ = 2 world-units
+
+#### 3. Waveguide mode
+1. **File → Load Preset → FDTD: Parallel-Plate Waveguide**
+2. Run — the wave should propagate cleanly between the plates without leaking
+3. Observe the half-sinusoid cross-section shape of Ez (TEM₀ mode)
+4. Try changing the source frequency: below the cutoff frequency the mode becomes evanescent (exponential decay)
+
+#### 4. Dielectric lens refraction
+1. **File → Load Preset → FDTD: Dielectric Lens**
+2. Run — expect the wave to slow and bend through the dielectric block, then converge on the right side
+3. The phase accumulation inside the dielectric (eps_r=4, n=2) means the wavelength halves inside the block
+
+#### 5. Cavity resonator (ring-down)
+1. **File → Load Preset → FDTD: Cavity Resonator**
+2. Set **Steps/Frame = 100** for speed
+3. Run — the Gaussian pulse excites all cavity modes simultaneously, then they ring as standing waves
+4. Identify the fundamental TM₁₁ mode (one half-cycle in each dimension)
+
+#### 6. Custom experiment: add an obstacle live
+1. Load **FDTD: Point Source**, click Run
+2. In the **FDTD tab → Obstacles**, click **+**
+3. Drag `ix0/ix1/iy0/iy1` to position the obstacle
+4. Set `sigma = 1e10` (PEC) or `eps_r = 4` (dielectric)
+5. Click **Apply Obstacle** — material rebuilds while the simulation continues
+
+#### 7. Verify CPML effectiveness (numerical test)
+1. Load **FDTD: Point Source**, measure max Ez at the grid boundary after 500 steps
+2. It should be < 0.001 (−60 dB relative to source amplitude 1.0)
+3. Reducing `npml` to 4 cells should noticeably increase boundary reflections
+
+#### 8. Reflection / Refraction (Fresnel + Snell's Law)
+1. **File → Load Preset → FDTD: Reflection/Refraction**, click **Run**
+2. A full-width plane wave enters from the left (eps_r=1 region)
+3. **Expected:** wavelength halves inside the dielectric (n=2, λ→λ/2); reflected wave (~11% power) travels back left
+4. View the **Ez(x) profile** plot at the bottom of the FDTD tab: standing-wave ripple on the left, clean sinusoid on the right
+5. Analytical: Γ = (n₂−n₁)/(n₂+n₁) = (2−1)/(2+1) ≈ 0.333
+
+#### 9. Skin Depth in a Conductor
+1. **File → Load Preset → FDTD: Skin Depth**, click **Run**
+2. Plane wave hits a lossy conductor (σ=5 S/m) occupying the right half of the grid
+3. **Expected:** Ez decays exponentially inside; the FDTD tab shows the analytical skin depth δ = 1/√(π·f·μ₀·σ) ≈ 0.36 m
+4. The **Ez(x) profile** confirms the exponential decay envelope visually
+5. Increase σ via the Obstacle editor to watch δ shrink
+
+---
+
+## 12. Laplace / Poisson Solver
+
+The **Laplace/Poisson Solver** (Inspector → **Laplace tab**) solves the 2-D electrostatic boundary-value problem on a uniform rectangular grid using **Successive Over-Relaxation (SOR)** and displays the electric potential φ as a coloured overlay on the 3D viewport.
+
+### What it solves
+
+Laplace equation (charge-free regions):
+```
+∇²φ = 0
+```
+Poisson equation (free charge density ρ):
+```
+∇²φ = −ρ/ε₀
+```
+
+Finite-difference form (central differences, square grid):
+```
+φᵢⱼ = (φᵢ₊₁,ⱼ + φᵢ₋₁,ⱼ + φᵢ,ⱼ₊₁ + φᵢ,ⱼ₋₁ + ρᵢⱼ·dx²/ε₀) / 4
+```
+
+### SOR Algorithm (Red-Black Gauss-Seidel)
+
+All interior nodes are coloured like a checkerboard: **red** (i+j even) and **black** (i+j odd).
+Each SOR sweep:
+1. Update all red nodes using current black-neighbour values
+2. Update all black nodes using freshly-updated red values
+3. Apply over-relaxation: `φ_new = (1−ω)·φ_old + ω·φ_GS`
+
+```
+ω = 1.85  (default; empirically fast for 120×120 grids)
+```
+- `ω = 1.0` → plain Gauss-Seidel (slow)
+- `1.0 < ω < 2.0` → SOR (faster)
+- `ω ≥ 2.0` → diverges
+
+### Boundary Conditions
+
+```cpp
+struct PoissonBC {
+    int    ix0, iy0, ix1, iy1;  // conductor rectangle in grid indices
+    double voltage;              // Dirichlet value (volts)
+    bool   active;
+    char   name[32];             // UI display name
+};
+```
+
+**Apply BCs** stamps every active rectangle into the `fixed[]` map and locks `phi[]` to the specified voltage.  
+**Reset** clears φ (keeps the BC list) so iteration restarts from scratch.
+
+### E-field Derivation
+
+```
+Ex(i,j) = −(φ[i+1,j] − φ[i−1,j]) / (2·dx)
+Ez(i,j) = −(φ[i,j+1] − φ[i,j−1]) / (2·dz)
+```
+
+E-arrows are drawn on a coarse grid (`arrowSkip` spacing) with two arrowhead wing lines.
+
+### Visualisation
+
+φ is mapped to a **blue–white–red** RGBA texture on the Y=0 plane:
+- Blue → most negative voltage
+- White → zero / neutral
+- Red → most positive voltage
+
+### Files
+
+| File | Role |
+|---|---|
+| `src/simulation/PoissonSolver.h` | `PoissonSolver`, `PoissonBC` structs + API |
+| `src/simulation/PoissonSolver.cpp` | Red-black SOR, central-difference E, blue-white-red colourmap |
+| `src/main.cpp` | GL texture upload, E-arrow draw, BC wireframes, Laplace tab UI, `loadPoissonPreset(n)` |
+
+### Preset walkthroughs
+
+#### Parallel-Plate Capacitor
+1. **File → Load Preset → Laplace: Parallel-Plate Capacitor**
+2. Click **Run** — φ converges in ~500 iterations
+3. Between the plates: uniform field (uniform E); at the edges: curved fringing field lines
+4. Theory: E = V/d for infinite plates; finite plates show ~10–30% fringe correction
+
+#### Coaxial Cable
+1. **File → Load Preset → Laplace: Coaxial Cable**
+2. Inner conductor (20×20 cells) at +1 V; outer boundary grounded (0 V)
+3. After convergence, φ matches V(r) = V₀·ln(r_out/r) / ln(r_out/r_in)
+4. E-arrows point purely radially outward — confirms coaxial symmetry
+
+#### Fringing Fields
+1. **File → Load Preset → Laplace: Fringing Fields**
+2. Two plates that don't fully overlap; field lines curve around the open ends
+
+#### Point Charge (Poisson equation)
+1. **File → Load Preset → Poisson: Point Charge**
+2. A 3×3-cell source term (ρ ≠ 0) at the grid centre drives the full Poisson RHS
+3. Solution φ ≈ kq/r; E-arrows radiate outward — confirms Coulomb's Law numerically
+
+---
+
+## 13. Transmission Line Simulator
+
+The **Transmission Line Simulator** (Inspector → **TLine tab**) solves the 1-D telegrapher equations using a staggered Yee FDTD grid. It models voltage and current wave propagation, standing waves, and impedance mismatch in real time.
+
+### What it solves
+
+Lossless telegrapher equations:
+```
+−∂V/∂z = L' · ∂I/∂t
+−∂I/∂z = C' · ∂V/∂t
+```
+
+Derived line parameters:
+```
+Z₀ = √(L'/C')      ← characteristic impedance (Ω)
+vp = 1/√(L'·C')    ← phase velocity (m/s)
+λ  = vp / f         ← wavelength at frequency f
+```
+
+### Yee Grid Layout
+
+```
+V:  |0|   |1|   |2|   ...   |N-1|
+I:     |0|   |1|   ...  |N-2|
+```
+
+V lives at **integer** nodes 0..N-1; I lives at **half-integer** nodes (stored as I[0..N-2]).
+
+Leapfrog update:
+```
+V[i]^(n+1) = V[i]^n  −  (dt/dz/C') · (I[i]^n − I[i−1]^n)
+I[i]^(n+1) = I[i]^n  −  (dt/dz/L') · (V[i+1]^(n+1) − V[i]^(n+1))
+```
+
+CFL stability condition: `dt = 0.99 · dz / vp`
+
+### Source
+
+| Type | Equation |
+|---|---|
+| CW | `V[src] += A·sin(2πft)` (soft) |
+| Pulse | `V[src] += A·exp(−(t−t₀)²/(2σ²))·sin(2πft)` — Gaussian-modulated sinusoid |
+
+Soft injection adds to the node so outgoing reflected pulses can pass back through.
+
+### Load Boundary Conditions
+
+| Load | BC equation | Γ |
+|---|---|---|
+| Matched | V[N−1] = V[N−2] − Z₀·I[N−2] | 0 |
+| Open | V[N−1] extrapolated (I=0) | +1 |
+| Short | V[N−1] = 0 | −1 |
+| Resistive (ZL) | V[N−1] = ZL·I[N−2] | (ZL−Z₀)/(ZL+Z₀) |
+
+### Left-End Absorbing BC (1st-order Mur)
+
+Prevents reflections from the driven end:
+```
+V[0]^(n+1) = V[1]^n + k · (V[1]^(n+1) − V[0]^n)
+k = (vp·dt − dz) / (vp·dt + dz)
+```
+
+### Standing Waves and SWR
+
+With a mismatched load (Γ ≠ 0), forward and reflected waves superpose into a **standing wave pattern**:
+
+```
+|Γ| = (Vmax − Vmin) / (Vmax + Vmin)
+SWR = (1 + |Γ|) / (1 − |Γ|)
+```
+
+Measured from the right two-thirds of the V array after ≥200 steps; displayed live in the TLine tab.
+
+### Files
+
+| File | Role |
+|---|---|
+| `src/simulation/TLSolver.h` | `TLSolver` struct: grid, source, load, plot arrays, ABC state |
+| `src/simulation/TLSolver.cpp` | `reset()`, `step()`, `updatePlot()`, `reflCoeff()`, `swr()` |
+| `src/main.cpp` | Per-frame stepping, `loadTLPreset(n)`, TLine tab UI, V/I `PlotLines` |
+
+### Preset walkthroughs
+
+#### Matched Load
+1. **File → Load Preset → TLine: Matched Load**, click **Run**
+2. Gaussian pulse travels right-to-left and disappears at the end (no reflection)
+3. V(z) shows a clean travelling pulse; I(z) is its mirror image (I = V/Z₀)
+4. |Γ| ≈ 0, SWR ≈ 1.0 after the pulse passes
+
+#### Open Circuit
+1. **File → Load Preset → TLine: Open Circuit**, click **Run**
+2. After ~1 wavelength travel time, a standing wave builds: voltage antinode at the open end
+3. V(z) and I(z) are 90° out of phase; where V is maximum, I is zero
+4. SWR → ∞ (displayed as "inf")
+
+#### Short Circuit
+1. **File → Load Preset → TLine: Short Circuit**, click **Run**
+2. Voltage node (zero crossing) forced at the short end; reflected wave is phase-inverted
+3. Current antinode at the short end (maximum current)
+
+#### Resistive Mismatch (ZL = 2Z₀)
+1. **File → Load Preset → TLine: Resistive Mismatch**, click **Run**
+2. V envelope oscillates between Vmax and Vmin — partial standing wave
+3. After ~500 steps: |Γ| ≈ 0.333, SWR ≈ 2.0 — confirming Γ = (ZL−Z₀)/(ZL+Z₀) = 1/3
+4. Try the ZL slider at 0.5 (ZL = 0.5Z₀): same SWR=2 but reflected wave is phase-inverted
+
+---
+
+## 14. Keyboard Shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Ctrl+Z` | Undo |
+| `Ctrl+Y` | Redo |
+| `Ctrl+D` | Duplicate selected object |
+| `Ctrl+N` | New scene |
+| `Ctrl+S` | Save Scene (opens file dialog) |
+| `Ctrl+O` | Open Scene (opens file dialog) |
+| `Del` | Delete selected object |
+| Right-drag | Orbit camera (yaw + pitch) |
+| Middle-drag | Pan camera target |
+| Scroll | Zoom |
+| Left-click object | Select |
+| Left-drag object | Move in XZ plane |
+| Shift + left-drag | Axis-snap drag (locks to dominant axis: X or Z) |
+| `Numpad 1` | Front view |
+| `Ctrl+Numpad 1` | Back view |
+| `Numpad 3` | Right view |
+| `Ctrl+Numpad 3` | Left view |
+| `Numpad 7` | Top view |
+| `Ctrl+Numpad 7` | Bottom view |
+| `Numpad 5` | Toggle orthographic / perspective |
+| `Numpad 2/4/6/8` | Rotate view 15° increments |
+| `Numpad +` / `-` | Zoom in / out |
+| `.` or `Numpad .` | Focus selected object |
+| `F` | Frame all objects |
+| `G` | Grab mode (move selected object with mouse) |
+| `X` / `Y` / `Z` (in grab) | Lock grab movement to that axis |
+| `Enter` or LMB (in grab) | Confirm grab |
+| `Escape` (in grab) | Cancel grab, restore position |
+| `T` | Toggle left (Outliner) panel |
+| `N` | Toggle right (Properties/Inspector) panel |
+
+---
+
+## 15. Ideas for New Features
 
 ### Easy
 
@@ -569,31 +1213,43 @@ E arrow along polarisation; B arrow = E × propagation direction. Animates when 
 | **Save test particles** | Extend `saveScene`/`loadScene` to serialise `testParticles` vector |
 | **Equipotential lines** | Compute V = Σ kq/r on a 2D grid; draw iso-contours on the heat map plane |
 | **Object lock (no drag)** | Add `bool locked` to `SimObject`; skip in `hitTestObjects` |
-| **Colour field lines by strength** | Modulate line colour by `field.length()` at each step |
+| **Colour field lines by strength** | Modulate line colour by `field.length()` at each step — blue (weak) to red (strong) |
 | **Duplicate to grid** | Loop `quickAdd` in a 3×3×3 box with position offsets |
+| **Object visibility toggle from hierarchy** | Click eye icon in scene list rather than Properties tab |
 
 ### Medium
 
 | Idea | Hint |
 |---|---|
-| **Electric potential V plot** | V = Σ kq/r; use `HeatMap` infrastructure to sample on grid |
-| **Animated particle stream** | Emit a new `TestParticle` every N frames from a configurable source |
-| **Divergence / curl visualiser** | Sample field at 6 neighbours, finite-difference ∇·E and ∇×B |
-| **Undo / redo** | Push `simulation.getObjects()` + `waves` snapshots to a `std::deque` |
-| **Multiple viewports** | `glViewport()` into 4 screen quadrants — same scene, 4 camera angles |
-| **Capacitor preset** | Two `InfinitePlane` objects at ±0.5 m with ±σ; show fringe fields |
-| **Charge-density colouring** | Heat map variant: colour the solenoid cross-section by `|J|` (current density) |
+| **Electric potential V heat map** | V = Σ kq/r; add `FieldKind::Potential` to `HeatMap`; new heat map option in Visualization tab |
+| **Animated particle stream** | Emitter struct: emit a new `TestParticle` every N frames from a configurable position/direction |
+| **Divergence / curl visualiser** | Sample field at 6 neighbours, finite-difference ∇·E and ∇×B; overlay as small coloured arrows |
+| **Multiple viewports** | `glViewport()` into 4 screen quadrants — same scene, 4 fixed-camera angles |
+| **Charge-density colouring** | Heat map variant: colour solenoid cross-section by `|J|` (current density) |
+| **3D probe drag** | Click anywhere in the viewport to place the probe point interactively |
+| **Scene thumbnail in title bar** | `glReadPixels` a small 128×128 region, display in the File menu as a preview |
+
+### Medium (next to implement)
+
+| Idea | Hint |
+|---|---|
+| ~~**Gaussian Surface Flux Integrator**~~ | **Implemented** — see §10 |
+| **Equipotential lines** | Compute V = Σ kq/r on a 2D grid; draw iso-contour lines on the heat-map plane |
+| **Animated particle stream** | Emitter struct: emit a new `TestParticle` every N frames from a configurable position/direction |
+| **3D field probe drag** | Click anywhere in the viewport to place the probe point interactively |
 
 ### Hard
 
 | Idea | Hint |
 |---|---|
-| **FDTD EM simulation** | Yee-grid interleaved E/B update — solves real Maxwell equations in 3D |
-| **Streamtubes** | Replace field lines with procedural cylinders (cross-section circle extruded along trace) |
-| **Python scripting** | `pybind11` binding of `EMSimulation`; run `.py` scripts to set up scenes |
-| **VR / stereoscopic** | Two `glViewport` passes with slightly offset cameras + lens distortion |
-| **Energy density volume** | Shade 3D voxels by `u = ½ε₀|E|² + |B|²/(2μ₀)` |
-| **RLC oscillator** | Solve ODE, animate current arrows on physical wire objects in sync |
+| ~~**FDTD EM simulation**~~ | **Implemented** — see §11 |
+| ~~**Laplace/Poisson Solver**~~ | **Implemented** — see §12 |
+| ~~**Transmission Line Simulator**~~ | **Implemented** — see §13 |
+| **Streamtubes** | Replace field lines with procedural cylinders (circle cross-section extruded along trace) |
+| **Python scripting** | `pybind11` binding of `EMSimulation`; run `.py` scripts to build scenes programmatically |
+| **VR / stereoscopic** | Two `glViewport` passes with slightly offset cameras + barrel-distortion post-process |
+| **Energy density volume** | Shade 3D voxels by `u = ½ε₀\|E\|² + \|B\|²/(2μ₀)` |
+| **RLC oscillator** | Solve LC/RLC ODE, animate current arrows on wire objects in sync with oscillation |
 
 ---
 
@@ -618,11 +1274,32 @@ E arrow along polarisation; B arrow = E × propagation direction. Animates when 
 | Field heat map | `src/main.cpp` | `struct HeatMap`, `renderHeatMap`, `heatColor` |
 | Save / load scene | `src/main.cpp` | `saveScene`, `loadScene` |
 | Screenshot export | `src/main.cpp` | `saveTGA` |
-| Mouse drag | `src/main.cpp` | `hitTestObjects`, `intersectRayPlane` |
+| Mouse drag (+ Shift-snap) | `src/main.cpp` | `hitTestObjects`, `intersectRayPlane`, `dragSnapped` |
 | Camera orbit | `src/main.cpp` | `processMouseCamera` |
+| Undo / redo | `src/main.cpp` | `undoStack`, `redoStack`, `pushUndo`, `doUndo`, `doRedo` |
+| Preset scenes | `src/main.cpp` | `loadPreset(n)` lambda |
+| FDTD solver (structs) | `src/simulation/FDTDSolver.h` | `FDTDSolver`, `FDTDSource`, `FDTDObstacle` |
+| FDTD solver (physics) | `src/simulation/FDTDSolver.cpp` | `reset`, `step`, `updateColorMap`, `rebuildMaterials` |
+| FDTD GL overlay | `src/main.cpp` | `fdtdQuadProg`, `fdtdTexture` textured quad |
+| FDTD presets | `src/main.cpp` | `loadFDTDPreset(n)` lambda (n=0..6) |
+| Gaussian Surface (struct) | `src/main.cpp` | `struct GaussSurface`, before `PoyntingViz` |
+| Gaussian Surface (render) | `src/main.cpp` | `renderGaussSurface()` |
+| Gaussian Surface (flux loop) | `src/main.cpp` | main loop, `if (gaussSurface.visible)` block |
+| Poynting vector slice (struct) | `src/main.cpp` | `struct PoyntingViz` |
+| Poynting vector slice (render) | `src/main.cpp` | `renderPoynting()` |
+| Laplace/Poisson solver (structs) | `src/simulation/PoissonSolver.h` | `PoissonSolver`, `PoissonBC` |
+| Laplace/Poisson solver (physics) | `src/simulation/PoissonSolver.cpp` | `reset`, `iterate`, `updateColorMap`, `Ex`, `Ez` |
+| Laplace GL overlay | `src/main.cpp` | `poissonTexture`, E-arrow draw, BC wireframes |
+| Laplace presets | `src/main.cpp` | `loadPoissonPreset(n)` lambda (n=0..3) |
+| Transmission line (structs) | `src/simulation/TLSolver.h` | `TLSolver`, `SourceType`, `LoadType` |
+| Transmission line (physics) | `src/simulation/TLSolver.cpp` | `reset`, `step`, `updatePlot`, `reflCoeff`, `swr` |
+| TLine presets | `src/main.cpp` | `loadTLPreset(n)` lambda (n=0..3) |
+| CSV export | `src/main.cpp` | File → Export CSV… inline loop, `simulation.sampleAt` |
+| Probe sparklines | `src/main.cpp` | `probeHistE`, `probeHistB`, `ImGui::PlotLines` |
+| Native file dialogs | `src/FileDialogs.h/.cpp` | `fd::saveFileDialog`, `fd::openFileDialog` |
 | All UI panels | `src/main.cpp` | `main()` — ImGui calls |
 
 ---
 
-*Last updated: 2026-03-01 — Coordinate EM Simulator v2.1*
+*Last updated: 2026-03-05 — Coordinate EM Simulator v3.1 (Gaussian Surface Flux Integrator · Poynting Vector Slice · Blender-style neutral UI theme · Collapsible Visualization panels · TLine per-frame stepping fix)*
 

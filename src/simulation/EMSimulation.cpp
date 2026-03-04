@@ -11,6 +11,7 @@ constexpr double kEpsilon0        = 8.8541878128e-12;
 constexpr double kMu0             = 1.25663706212e-6;
 constexpr double kCoulomb         = 1.0 / (4.0 * kPi * kEpsilon0);
 constexpr double kBiotSavart      = kMu0 / (4.0 * kPi);
+constexpr double kSpeedOfLight    = 2.99792458e8;     // m/s
 constexpr double kMinDist         = 1e-6;
 constexpr int    kLineSegments    = 80;   // integration steps for finite objects
 
@@ -93,7 +94,7 @@ Vec3 bDipole(const SimObject& o, const Vec3& pt) {
 }
 
 // ── Finite current wire (Biot–Savart numerical) ───────────────────────────
-Vec3 bCurrentWire(const SimObject& o, const Vec3& pt) {
+Vec3 bCurrentWire(const SimObject& o, const Vec3& pt, double I) {
     const Vec3 axis  = o.direction.normalized();
     const Vec3 start = o.position - axis * (o.length * 0.5);
     const double dL  = o.length / static_cast<double>(kLineSegments);
@@ -103,14 +104,15 @@ Vec3 bCurrentWire(const SimObject& o, const Vec3& pt) {
         const Vec3   r    = pt - src;
         const double d    = std::max(r.length(), kMinDist);
         // dB = (μ₀I/4π) * (dL × r̂) / r²
-        result += cross(axis, r) * (kBiotSavart * o.current * dL / (d * d * d));
+        result += cross(axis, r) * (kBiotSavart * I * dL / (d * d * d));
     }
     return result;
 }
 
 // ── Single circular current loop (Biot–Savart) ────────────────────────────
 Vec3 bCircularLoop(const Vec3& center, const Vec3& axisDir,
-                   double radius, double current, const Vec3& pt)
+                   double radius, double current, const Vec3& pt,
+                   int segs = 8)
 {
     const Vec3 axis = axisDir.normalized();
     const Vec3 helper = (std::abs(axis.y) > 0.9)
@@ -118,11 +120,9 @@ Vec3 bCircularLoop(const Vec3& center, const Vec3& axisDir,
     const Vec3 b1 = cross(axis, helper).normalized();
     const Vec3 b2 = cross(axis, b1).normalized();
 
-    // 16 segments: 3× faster than 48; still accurate enough for visual display.
-    constexpr int N = 16;
-    const double dphi = 2.0 * kPi / N;
+    const double dphi = 2.0 * kPi / segs;
     Vec3 result{};
-    for (int i = 0; i < N; ++i) {
+    for (int i = 0; i < segs; ++i) {
         const double phi = (i + 0.5) * dphi;
         const Vec3 p  = center + (b1 * std::cos(phi) + b2 * std::sin(phi)) * radius;
         const Vec3 dl = (b1 * (-std::sin(phi)) + b2 * std::cos(phi)) * (radius * dphi);
@@ -134,15 +134,36 @@ Vec3 bCircularLoop(const Vec3& center, const Vec3& axisDir,
 }
 
 // ── Solenoid (N stacked circular loops) ─────────────────────────────────
-Vec3 bSolenoid(const SimObject& o, const Vec3& pt) {
-    const Vec3 axis  = o.direction.normalized();
-    const Vec3 start = o.position - axis * (o.length * 0.5);
+// fast=true: far-field magnetic-dipole shortcut + fewer loop segments.
+// The far-field threshold is r > 2.5 * max(radius, halfLength).
+Vec3 bSolenoid(const SimObject& o, const Vec3& pt, double I, bool fast = false) {
+    const Vec3   axis     = o.direction.normalized();
+    const Vec3   r        = pt - o.position;
+    const double dist     = r.length();
+    const double halfLen  = o.length * 0.5;
+    const double farThresh = 2.5 * std::max(o.radius, halfLen);
+
+    // ── Far-field: analytic magnetic dipole ────────────────────────────
+    // m = N * I * pi * R^2  (total magnetic moment along axis)
+    if (dist > farThresh) {
+        const double m   = static_cast<double>(o.turns) * I * kPi * o.radius * o.radius;
+        const double d   = std::max(dist, kMinDist);
+        const Vec3   rh  = r / d;
+        const Vec3   mvec = axis * m;
+        const double mr  = dot(mvec, rh);
+        return (rh * (3.0 * mr) - mvec) * (kBiotSavart / (d * d * d));
+    }
+
+    // ── Near-field: Biot–Savart loop stack ────────────────────────────
+    // fast mode: 8 segments/loop; accurate mode: 16 segments/loop
+    const int segs = fast ? 8 : 16;
+    const Vec3 start = o.position - axis * halfLen;
     Vec3 result{};
     for (int i = 0; i < o.turns; ++i) {
         const double t = (o.turns > 1)
             ? static_cast<double>(i) / (o.turns - 1) : 0.5;
         const Vec3 center = start + axis * (o.length * t);
-        result += bCircularLoop(center, axis, o.radius, o.current, pt);
+        result += bCircularLoop(center, axis, o.radius, I, pt, segs);
     }
     return result;
 }
@@ -245,17 +266,56 @@ FieldSample EMSimulation::sampleAt(const Vec3& pt) const {
             case ObjectType::Magnet:
                 s.magnetic += bDipole(o, pt);
                 break;
-            case ObjectType::CurrentWire:
-                s.magnetic += bCurrentWire(o, pt);
+            case ObjectType::CurrentWire: {
+                const double I = o.acEnabled
+                    ? o.acAmplitude * std::sin(2.0 * kPi * o.acFrequency * simTime)
+                    : o.current;
+                s.magnetic += bCurrentWire(o, pt, I);
                 break;
-            case ObjectType::Solenoid:
-                s.magnetic += bSolenoid(o, pt);
+            }
+            case ObjectType::Solenoid: {
+                const double I = o.acEnabled
+                    ? o.acAmplitude * std::sin(2.0 * kPi * o.acFrequency * simTime)
+                    : o.current;
+                s.magnetic += bSolenoid(o, pt, I, fastSampling);
                 break;
+            }
         }
     }
     // Add user-defined background / custom fields
     s.electric += uniformE;
     s.magnetic += uniformB;
+
+    // ── Plane wave contributions (time-varying, physically correct) ──────
+    for (const PlaneWave& w : waves) {
+        if (!w.visible) continue;
+
+        // Normalise propagation direction
+        const Vec3 kDir = w.direction.normalized();
+
+        // Orthogonalise E-polarisation against propagation direction
+        Vec3 ep = w.ePol - kDir * dot(w.ePol, kDir);
+        if (ep.length() < 1e-9) {
+            const Vec3 h = (std::abs(kDir.y) > 0.9)
+                ? Vec3{1.0, 0.0, 0.0} : Vec3{0.0, 1.0, 0.0};
+            ep = cross(kDir, h);
+        }
+        ep = ep.normalized();
+        // B-polarisation: B = (k̂ × E) / c  →  bPol = k̂ × ep
+        const Vec3 bPol = cross(kDir, ep).normalized();
+
+        const double k     = 2.0 * kPi / w.wavelength;
+        const double omega = 2.0 * kPi * w.frequency;
+        // Phase along propagation axis from wave origin
+        const double dist  = dot(pt - w.origin, kDir);
+        const double phase = k * dist - omega * simTime;
+        const double eAmp  = std::sin(phase) * w.amplitude;
+        const double bAmp  = eAmp / kSpeedOfLight;  // B = E / c
+
+        s.electric += ep   * eAmp;
+        s.magnetic += bPol * bAmp;
+    }
+
     return s;
 }
 

@@ -60,8 +60,13 @@ struct SimObject {
     double momentStrength = 1.0;          // A·m²
 
     // Current wire / solenoid
-    double current = 1.0;                 // A
+    double current = 1.0;                 // A  (DC peak)
     int    turns   = 20;                  // solenoid coil turns
+
+    // AC modulation:  I_eff(t) = acAmplitude * sin(2π * acFrequency * simTime)
+    bool   acEnabled   = false;
+    double acFrequency = 1.0;             // Hz
+    double acAmplitude = 1.0;             // A (peak)
 
     // Dynamics (Lorentz force simulation)
     double mass    = 1e-10;               // kg
@@ -70,6 +75,19 @@ struct SimObject {
 struct FieldSample {
     Vec3 electric;
     Vec3 magnetic;
+};
+
+// Plane electromagnetic wave source (physically correct transverse wave).
+// E(r,t) = amplitude * sin(k·(r-origin) - ω·t) * ePol
+// B(r,t) = (k̂ × E) / c
+struct PlaneWave {
+    Vec3   origin    {0.0, 0.0, 0.0};
+    Vec3   direction {1.0, 0.0, 0.0};   // propagation direction (will be normalised)
+    Vec3   ePol      {0.0, 1.0, 0.0};   // E-field polarisation (will be orthogonalised & normalised)
+    double frequency  = 0.5;            // Hz  (simulation time scale)
+    double wavelength = 4.0;            // m   (simulation spatial scale)
+    double amplitude  = 1.5;            // E-field peak amplitude (simulation units)
+    bool   visible    = true;
 };
 
 class EMSimulation {
@@ -93,6 +111,15 @@ public:
     // Background / custom uniform fields (added to every sampleAt result)
     Vec3 uniformE{0.0, 0.0, 0.0};
     Vec3 uniformB{0.0, 0.0, 0.0};
+
+    // Plane wave sources wired into sampleAt (time-varying E & B)
+    std::vector<PlaneWave> waves;
+    double simTime = 0.0;    // updated each frame from main loop
+
+    // When true, sampleAt uses faster (lower-accuracy) evaluation for
+    // solenoids.  Set by the field-line renderer; leave false for probe/
+    // heat-map where accuracy matters.
+    bool fastSampling = false;
 
 private:
     std::vector<SimObject> objects;
