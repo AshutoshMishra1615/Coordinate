@@ -7,11 +7,11 @@ C_DEFINES =
 
 C_INCLUDES = -I/home/pyro/Projects/Coordinate/src -I/home/pyro/Projects/Coordinate/external/glad/include -I/home/pyro/Projects/Coordinate/external/imgui
 
-C_FLAGS = 
+C_FLAGS = -g
 
 CXX_DEFINES = 
 
 CXX_INCLUDES = -I/home/pyro/Projects/Coordinate/src -I/home/pyro/Projects/Coordinate/external/glad/include -I/home/pyro/Projects/Coordinate/external/imgui
 
-CXX_FLAGS = 
+CXX_FLAGS = -g
 

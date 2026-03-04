@@ -69,10 +69,24 @@ include CMakeFiles/Coordinate.dir/progress.make
 # Include the compile flags for this target's objects.
 include CMakeFiles/Coordinate.dir/flags.make
 
+CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o: CMakeFiles/Coordinate.dir/flags.make
+CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o: ../src/FileDialogs.cpp
+CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o -MF CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o.d -o CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o -c /home/pyro/Projects/Coordinate/src/FileDialogs.cpp
+
+CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/pyro/Projects/Coordinate/src/FileDialogs.cpp > CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.i
+
+CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/pyro/Projects/Coordinate/src/FileDialogs.cpp -o CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.s
+
 CMakeFiles/Coordinate.dir/src/main.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/src/main.cpp.o: ../src/main.cpp
 CMakeFiles/Coordinate.dir/src/main.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object CMakeFiles/Coordinate.dir/src/main.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/Coordinate.dir/src/main.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/main.cpp.o -MF CMakeFiles/Coordinate.dir/src/main.cpp.o.d -o CMakeFiles/Coordinate.dir/src/main.cpp.o -c /home/pyro/Projects/Coordinate/src/main.cpp
 
 CMakeFiles/Coordinate.dir/src/main.cpp.i: cmake_force
@@ -86,7 +100,7 @@ CMakeFiles/Coordinate.dir/src/main.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o: ../src/math/CoordinateTransforms.cpp
 CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Building CXX object CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o -MF CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o.d -o CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o -c /home/pyro/Projects/Coordinate/src/math/CoordinateTransforms.cpp
 
 CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.i: cmake_force
@@ -100,7 +114,7 @@ CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o: ../src/rendering/SimpleRenderer.cpp
 CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_3) "Building CXX object CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o -MF CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o.d -o CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o -c /home/pyro/Projects/Coordinate/src/rendering/SimpleRenderer.cpp
 
 CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.i: cmake_force
@@ -114,7 +128,7 @@ CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o: ../src/simulation/EMSimulation.cpp
 CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_4) "Building CXX object CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building CXX object CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o -MF CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o.d -o CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o -c /home/pyro/Projects/Coordinate/src/simulation/EMSimulation.cpp
 
 CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.i: cmake_force
@@ -125,10 +139,52 @@ CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.s: cmake_force
 	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.s"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/pyro/Projects/Coordinate/src/simulation/EMSimulation.cpp -o CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.s
 
+CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o: CMakeFiles/Coordinate.dir/flags.make
+CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o: ../src/simulation/FDTDSolver.cpp
+CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o -MF CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o.d -o CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o -c /home/pyro/Projects/Coordinate/src/simulation/FDTDSolver.cpp
+
+CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/pyro/Projects/Coordinate/src/simulation/FDTDSolver.cpp > CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.i
+
+CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/pyro/Projects/Coordinate/src/simulation/FDTDSolver.cpp -o CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.s
+
+CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o: CMakeFiles/Coordinate.dir/flags.make
+CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o: ../src/simulation/PoissonSolver.cpp
+CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o -MF CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o.d -o CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o -c /home/pyro/Projects/Coordinate/src/simulation/PoissonSolver.cpp
+
+CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/pyro/Projects/Coordinate/src/simulation/PoissonSolver.cpp > CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.i
+
+CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/pyro/Projects/Coordinate/src/simulation/PoissonSolver.cpp -o CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.s
+
+CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o: CMakeFiles/Coordinate.dir/flags.make
+CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o: ../src/simulation/TLSolver.cpp
+CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o -MF CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o.d -o CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o -c /home/pyro/Projects/Coordinate/src/simulation/TLSolver.cpp
+
+CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Preprocessing CXX source to CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.i"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/pyro/Projects/Coordinate/src/simulation/TLSolver.cpp > CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.i
+
+CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green "Compiling CXX source to assembly CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.s"
+	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/pyro/Projects/Coordinate/src/simulation/TLSolver.cpp -o CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.s
+
 CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o: ../external/glad/src/glad.c
 CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_5) "Building C object CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building C object CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o"
 	/usr/bin/cc $(C_DEFINES) $(C_INCLUDES) $(C_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o -MF CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o.d -o CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o -c /home/pyro/Projects/Coordinate/external/glad/src/glad.c
 
 CMakeFiles/Coordinate.dir/external/glad/src/glad.c.i: cmake_force
@@ -142,7 +198,7 @@ CMakeFiles/Coordinate.dir/external/glad/src/glad.c.s: cmake_force
 CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o: ../external/imgui/imgui.cpp
 CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_6) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/imgui.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.i: cmake_force
@@ -156,7 +212,7 @@ CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o: ../external/imgui/imgui_draw.cpp
 CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_7) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/imgui_draw.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.i: cmake_force
@@ -170,7 +226,7 @@ CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o: ../external/imgui/imgui_widgets.cpp
 CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_8) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/imgui_widgets.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.i: cmake_force
@@ -184,7 +240,7 @@ CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o: ../external/imgui/imgui_tables.cpp
 CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_9) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_13) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/imgui_tables.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.i: cmake_force
@@ -198,7 +254,7 @@ CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.s: cmake_force
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o: ../external/imgui/backends/imgui_impl_glfw.cpp
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_10) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_14) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/backends/imgui_impl_glfw.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.i: cmake_force
@@ -212,7 +268,7 @@ CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_glfw.cpp.s: cmake_f
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o: CMakeFiles/Coordinate.dir/flags.make
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o: ../external/imgui/backends/imgui_impl_opengl3.cpp
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o: CMakeFiles/Coordinate.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_11) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_15) "Building CXX object CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o"
 	/usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o -MF CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o.d -o CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.o -c /home/pyro/Projects/Coordinate/external/imgui/backends/imgui_impl_opengl3.cpp
 
 CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.i: cmake_force
@@ -225,10 +281,14 @@ CMakeFiles/Coordinate.dir/external/imgui/backends/imgui_impl_opengl3.cpp.s: cmak
 
 # Object files for target Coordinate
 Coordinate_OBJECTS = \
+"CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o" \
 "CMakeFiles/Coordinate.dir/src/main.cpp.o" \
 "CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o" \
 "CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o" \
 "CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o" \
+"CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o" \
+"CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o" \
+"CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o" \
 "CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o" \
 "CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o" \
 "CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o" \
@@ -240,10 +300,14 @@ Coordinate_OBJECTS = \
 # External object files for target Coordinate
 Coordinate_EXTERNAL_OBJECTS =
 
+Coordinate: CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/src/main.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o
+Coordinate: CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o
+Coordinate: CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o
+Coordinate: CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/external/glad/src/glad.c.o
 Coordinate: CMakeFiles/Coordinate.dir/external/imgui/imgui.cpp.o
 Coordinate: CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o
@@ -255,7 +319,7 @@ Coordinate: CMakeFiles/Coordinate.dir/build.make
 Coordinate: /usr/lib/x86_64-linux-gnu/libGL.so
 Coordinate: /usr/lib/x86_64-linux-gnu/libglfw.so.3.3
 Coordinate: CMakeFiles/Coordinate.dir/link.txt
-	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_12) "Linking CXX executable Coordinate"
+	@$(CMAKE_COMMAND) -E cmake_echo_color --switch=$(COLOR) --green --bold --progress-dir=/home/pyro/Projects/Coordinate/build/CMakeFiles --progress-num=$(CMAKE_PROGRESS_16) "Linking CXX executable Coordinate"
 	$(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/Coordinate.dir/link.txt --verbose=$(VERBOSE)
 
 # Rule to build all files generated by this target.

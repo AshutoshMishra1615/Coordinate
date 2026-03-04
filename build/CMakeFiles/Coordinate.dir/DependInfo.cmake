@@ -15,10 +15,14 @@ set(CMAKE_DEPENDS_DEPENDENCY_FILES
   "/home/pyro/Projects/Coordinate/external/imgui/imgui_draw.cpp" "CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/external/imgui/imgui_draw.cpp.o.d"
   "/home/pyro/Projects/Coordinate/external/imgui/imgui_tables.cpp" "CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/external/imgui/imgui_tables.cpp.o.d"
   "/home/pyro/Projects/Coordinate/external/imgui/imgui_widgets.cpp" "CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.o.d"
+  "/home/pyro/Projects/Coordinate/src/FileDialogs.cpp" "CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o.d"
   "/home/pyro/Projects/Coordinate/src/main.cpp" "CMakeFiles/Coordinate.dir/src/main.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/main.cpp.o.d"
   "/home/pyro/Projects/Coordinate/src/math/CoordinateTransforms.cpp" "CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/math/CoordinateTransforms.cpp.o.d"
   "/home/pyro/Projects/Coordinate/src/rendering/SimpleRenderer.cpp" "CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/rendering/SimpleRenderer.cpp.o.d"
   "/home/pyro/Projects/Coordinate/src/simulation/EMSimulation.cpp" "CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.o.d"
+  "/home/pyro/Projects/Coordinate/src/simulation/FDTDSolver.cpp" "CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o.d"
+  "/home/pyro/Projects/Coordinate/src/simulation/PoissonSolver.cpp" "CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o.d"
+  "/home/pyro/Projects/Coordinate/src/simulation/TLSolver.cpp" "CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o" "gcc" "CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o.d"
   )
 
 # Targets to which this target links.

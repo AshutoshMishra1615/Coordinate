@@ -297,6 +297,30 @@ external/imgui/imgui_widgets.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/external/imgui/imgui_widgets.cpp.s
 .PHONY : external/imgui/imgui_widgets.cpp.s
 
+src/FileDialogs.o: src/FileDialogs.cpp.o
+.PHONY : src/FileDialogs.o
+
+# target to build an object file
+src/FileDialogs.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.o
+.PHONY : src/FileDialogs.cpp.o
+
+src/FileDialogs.i: src/FileDialogs.cpp.i
+.PHONY : src/FileDialogs.i
+
+# target to preprocess a source file
+src/FileDialogs.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.i
+.PHONY : src/FileDialogs.cpp.i
+
+src/FileDialogs.s: src/FileDialogs.cpp.s
+.PHONY : src/FileDialogs.s
+
+# target to generate assembly for a file
+src/FileDialogs.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/FileDialogs.cpp.s
+.PHONY : src/FileDialogs.cpp.s
+
 src/main.o: src/main.cpp.o
 .PHONY : src/main.o
 
@@ -393,6 +417,78 @@ src/simulation/EMSimulation.cpp.s:
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/EMSimulation.cpp.s
 .PHONY : src/simulation/EMSimulation.cpp.s
 
+src/simulation/FDTDSolver.o: src/simulation/FDTDSolver.cpp.o
+.PHONY : src/simulation/FDTDSolver.o
+
+# target to build an object file
+src/simulation/FDTDSolver.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.o
+.PHONY : src/simulation/FDTDSolver.cpp.o
+
+src/simulation/FDTDSolver.i: src/simulation/FDTDSolver.cpp.i
+.PHONY : src/simulation/FDTDSolver.i
+
+# target to preprocess a source file
+src/simulation/FDTDSolver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.i
+.PHONY : src/simulation/FDTDSolver.cpp.i
+
+src/simulation/FDTDSolver.s: src/simulation/FDTDSolver.cpp.s
+.PHONY : src/simulation/FDTDSolver.s
+
+# target to generate assembly for a file
+src/simulation/FDTDSolver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/FDTDSolver.cpp.s
+.PHONY : src/simulation/FDTDSolver.cpp.s
+
+src/simulation/PoissonSolver.o: src/simulation/PoissonSolver.cpp.o
+.PHONY : src/simulation/PoissonSolver.o
+
+# target to build an object file
+src/simulation/PoissonSolver.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.o
+.PHONY : src/simulation/PoissonSolver.cpp.o
+
+src/simulation/PoissonSolver.i: src/simulation/PoissonSolver.cpp.i
+.PHONY : src/simulation/PoissonSolver.i
+
+# target to preprocess a source file
+src/simulation/PoissonSolver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.i
+.PHONY : src/simulation/PoissonSolver.cpp.i
+
+src/simulation/PoissonSolver.s: src/simulation/PoissonSolver.cpp.s
+.PHONY : src/simulation/PoissonSolver.s
+
+# target to generate assembly for a file
+src/simulation/PoissonSolver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/PoissonSolver.cpp.s
+.PHONY : src/simulation/PoissonSolver.cpp.s
+
+src/simulation/TLSolver.o: src/simulation/TLSolver.cpp.o
+.PHONY : src/simulation/TLSolver.o
+
+# target to build an object file
+src/simulation/TLSolver.cpp.o:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.o
+.PHONY : src/simulation/TLSolver.cpp.o
+
+src/simulation/TLSolver.i: src/simulation/TLSolver.cpp.i
+.PHONY : src/simulation/TLSolver.i
+
+# target to preprocess a source file
+src/simulation/TLSolver.cpp.i:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.i
+.PHONY : src/simulation/TLSolver.cpp.i
+
+src/simulation/TLSolver.s: src/simulation/TLSolver.cpp.s
+.PHONY : src/simulation/TLSolver.s
+
+# target to generate assembly for a file
+src/simulation/TLSolver.cpp.s:
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Coordinate.dir/build.make CMakeFiles/Coordinate.dir/src/simulation/TLSolver.cpp.s
+.PHONY : src/simulation/TLSolver.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -423,6 +519,9 @@ help:
 	@echo "... external/imgui/imgui_widgets.o"
 	@echo "... external/imgui/imgui_widgets.i"
 	@echo "... external/imgui/imgui_widgets.s"
+	@echo "... src/FileDialogs.o"
+	@echo "... src/FileDialogs.i"
+	@echo "... src/FileDialogs.s"
 	@echo "... src/main.o"
 	@echo "... src/main.i"
 	@echo "... src/main.s"
@@ -435,6 +534,15 @@ help:
 	@echo "... src/simulation/EMSimulation.o"
 	@echo "... src/simulation/EMSimulation.i"
 	@echo "... src/simulation/EMSimulation.s"
+	@echo "... src/simulation/FDTDSolver.o"
+	@echo "... src/simulation/FDTDSolver.i"
+	@echo "... src/simulation/FDTDSolver.s"
+	@echo "... src/simulation/PoissonSolver.o"
+	@echo "... src/simulation/PoissonSolver.i"
+	@echo "... src/simulation/PoissonSolver.s"
+	@echo "... src/simulation/TLSolver.o"
+	@echo "... src/simulation/TLSolver.i"
+	@echo "... src/simulation/TLSolver.s"
 .PHONY : help
 
 
