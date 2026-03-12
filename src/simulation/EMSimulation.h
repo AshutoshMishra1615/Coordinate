@@ -69,7 +69,7 @@ struct SimObject {
     double acAmplitude = 1.0;             // A (peak)
 
     // Dynamics (Lorentz force simulation)
-    double mass    = 1e-10;               // kg
+    double mass    = 1e-3;                // kg
 };
 
 struct FieldSample {

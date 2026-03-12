@@ -1090,7 +1090,7 @@ int main() {
     glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    GLFWwindow* window = glfwCreateWindow(1560, 920, "Coordinate  —  EM Field Simulator", nullptr, nullptr);
+    GLFWwindow* window = glfwCreateWindow(1560, 920, "Coordinate", nullptr, nullptr);
     if (!window) { std::fprintf(stderr, "Window creation failed\n"); glfwTerminate(); return -1; }
     glfwMakeContextCurrent(window);
     glfwSwapInterval(1);
@@ -1681,6 +1681,89 @@ int main() {
             w.origin = {0,0,0}; w.direction = {1,0,0}; w.ePol = {0,1,0};
             w.frequency = 1.0f; w.wavelength = 6.0f; w.amplitude = 1.2f; w.displayLen = 20.0f;
             waves.push_back(w);
+        } else if (id == 5) {  // Helmholtz Coil
+            // Two coaxial solenoids separated by R — near-uniform B in the gap
+            coord::SimObject s1, s2;
+            s1.type = coord::ObjectType::Solenoid; s1.name = "Coil A";
+            s1.current = 5.0; s1.turns = 10; s1.radius = 2.0; s1.length = 0.5;
+            s1.direction = {0,1,0}; s1.position = {0, 1.0, 0};
+            s2.type = coord::ObjectType::Solenoid; s2.name = "Coil B";
+            s2.current = 5.0; s2.turns = 10; s2.radius = 2.0; s2.length = 0.5;
+            s2.direction = {0,1,0}; s2.position = {0, -1.0, 0};
+            simulation.addObject(s1); simulation.addObject(s2);
+        } else if (id == 6) {  // Charged Particle in Uniform B
+            // Uniform B along Y; a moving point charge orbits in XZ plane
+            simulation.uniformB = {0.0, 0.5, 0.0};
+            coord::SimObject p;
+            p.type = coord::ObjectType::PointCharge; p.name = "Orbiting Charge";
+            p.charge = 1e-6; p.mass = 1e-8; p.position = {3, 0, 0};
+            p.velocity = {0, 0, 5.0};
+            simulation.addObject(p);
+            isSimulating = true; useLorentzForces = true;
+        } else if (id == 7) {  // Bar Magnet Pair (Attraction)
+            // Two magnets aligned N-S — field reinforcement between them
+            coord::SimObject m1, m2;
+            m1.type = coord::ObjectType::Magnet; m1.name = "Magnet North";
+            m1.momentDir = {0,1,0}; m1.momentStrength = 2.0; m1.length = 2.0;
+            m1.position = {0, 2.5, 0};
+            m2.type = coord::ObjectType::Magnet; m2.name = "Magnet South";
+            m2.momentDir = {0,1,0}; m2.momentStrength = 2.0; m2.length = 2.0;
+            m2.position = {0, -2.5, 0};
+            simulation.addObject(m1); simulation.addObject(m2);
+        } else if (id == 8) {  // Faraday's Law: AC Solenoid
+            // Solenoid with AC-modulated current — time-varying B field
+            coord::SimObject s;
+            s.type = coord::ObjectType::Solenoid; s.name = "AC Solenoid";
+            s.current = 0.0; s.turns = 15; s.radius = 1.0; s.length = 4.0;
+            s.direction = {0,1,0};
+            s.acEnabled = true; s.acFrequency = 0.5; s.acAmplitude = 5.0;
+            simulation.addObject(s);
+            isSimulating = true;
+        } else if (id == 9) {  // Biot-Savart: Two Parallel Wires
+            // Same-direction currents attract; perpendicular B-field circles
+            coord::SimObject w1, w2;
+            w1.type = coord::ObjectType::CurrentWire; w1.name = "Wire 1 (+I)";
+            w1.current = 10.0; w1.length = 8.0; w1.direction = {0,1,0};
+            w1.position = {-1.5, 0, 0};
+            w2.type = coord::ObjectType::CurrentWire; w2.name = "Wire 2 (+I)";
+            w2.current = 10.0; w2.length = 8.0; w2.direction = {0,1,0};
+            w2.position = { 1.5, 0, 0};
+            simulation.addObject(w1); simulation.addObject(w2);
+        } else if (id == 10) {  // Gauss's Law Demo
+            // Charged sphere — enable Gaussian Surface to verify Q_enc = q
+            coord::SimObject cs;
+            cs.type = coord::ObjectType::ChargedSphere; cs.name = "Charged Sphere";
+            cs.charge = 2e-6; cs.radius = 1.0; cs.position = {0, 0, 0};
+            simulation.addObject(cs);
+            // Add a second charge outside to show Gauss surface selectivity
+            coord::SimObject q2;
+            q2.type = coord::ObjectType::PointCharge; q2.name = "External Charge";
+            q2.charge = -1e-6; q2.position = {6, 0, 0};
+            simulation.addObject(q2);
+        } else if (id == 11) {  // Superposition: Electric Quadrupole
+            // 4 charges in +−+− arrangement — rapid 1/r^4 falloff
+            coord::SimObject q1, q2, q3, q4;
+            q1.type = coord::ObjectType::PointCharge; q1.name = "+Q (top-left)";
+            q1.charge =  1e-6; q1.position = {-1.5, 0, -1.5};
+            q2.type = coord::ObjectType::PointCharge; q2.name = "-Q (top-right)";
+            q2.charge = -1e-6; q2.position = { 1.5, 0, -1.5};
+            q3.type = coord::ObjectType::PointCharge; q3.name = "+Q (bot-right)";
+            q3.charge =  1e-6; q3.position = { 1.5, 0,  1.5};
+            q4.type = coord::ObjectType::PointCharge; q4.name = "-Q (bot-left)";
+            q4.charge = -1e-6; q4.position = {-1.5, 0,  1.5};
+            simulation.addObject(q1); simulation.addObject(q2);
+            simulation.addObject(q3); simulation.addObject(q4);
+        } else if (id == 12) {  // Wire + Magnet Interaction
+            // Combined B-field from a current wire and a bar magnet
+            coord::SimObject wire;
+            wire.type = coord::ObjectType::CurrentWire; wire.name = "Current Wire";
+            wire.current = 10.0; wire.length = 8.0; wire.direction = {0,1,0};
+            wire.position = {-3, 0, 0};
+            coord::SimObject mag;
+            mag.type = coord::ObjectType::Magnet; mag.name = "Bar Magnet";
+            mag.momentDir = {0,1,0}; mag.momentStrength = 2.0; mag.length = 2.5;
+            mag.position = {3, 0, 0};
+            simulation.addObject(wire); simulation.addObject(mag);
         }
     };
 
@@ -2043,6 +2126,48 @@ int main() {
                         "the Poynting flux S = E x B / mu0 flowing along +X.\n"
                         "Run the simulation to observe the time-varying fields.");
                     ImGui::Separator();
+                    ImGui::TextDisabled("Demo Scenes");
+                    if (ImGui::MenuItem("Helmholtz Coil")) loadPreset(5);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "Two coaxial solenoids separated by their radius.\n"
+                        "Produces a highly uniform B-field in the gap.\n"
+                        "Enable B-field lines to see the parallel flux.");
+                    if (ImGui::MenuItem("Charged Particle in Uniform B")) loadPreset(6);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "A moving charged particle in a uniform B-field.\n"
+                        "Demonstrates circular orbit from F = qv x B.\n"
+                        "Simulation starts automatically — watch the orbit!");
+                    if (ImGui::MenuItem("Bar Magnet Pair")) loadPreset(7);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "Two aligned bar magnets (N-S configuration).\n"
+                        "B-field lines show reinforcement between poles.\n"
+                        "Demonstrates dipole-dipole magnetic interaction.");
+                    if (ImGui::MenuItem("Faraday's Law: AC Solenoid")) loadPreset(8);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "Solenoid with AC-modulated current (0.5 Hz, 5 A peak).\n"
+                        "B-field oscillates in time — demonstrates Faraday's Law.\n"
+                        "Run simulation and watch field lines reverse direction.");
+                    if (ImGui::MenuItem("Biot-Savart: Two Parallel Wires")) loadPreset(9);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "Two parallel current-carrying wires (same direction).\n"
+                        "B-field lines form figure-8 between the wires.\n"
+                        "Same-direction currents attract (Ampere force).");
+                    if (ImGui::MenuItem("Gauss's Law Demo")) loadPreset(10);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "A +2 uC charged sphere at the origin + a -1 uC\n"
+                        "external charge at x=6. Enable Gauss's Law surface\n"
+                        "(Visualization tab) and verify Q_enc = 2 uC.");
+                    if (ImGui::MenuItem("Superposition: Quadrupole")) loadPreset(11);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "Four point charges in +/-/+/- square arrangement.\n"
+                        "Shows electric quadrupole field pattern with 4-fold\n"
+                        "symmetry and rapid 1/r^4 falloff.");
+                    if (ImGui::MenuItem("Wire + Magnet Interaction")) loadPreset(12);
+                    if (ImGui::IsItemHovered()) ImGui::SetTooltip(
+                        "A current wire and a bar magnet side by side.\n"
+                        "Shows the superposition of two B-field sources:\n"
+                        "concentric circles (wire) + dipole loops (magnet).");
+                    ImGui::Separator();
                     ImGui::TextDisabled("FDTD presets");
                     if (ImGui::MenuItem("FDTD: Point Source"))         loadFDTDPreset(0);
                     if (ImGui::IsItemHovered()) ImGui::SetTooltip(
@@ -2074,7 +2199,7 @@ int main() {
                     if (ImGui::MenuItem("FDTD: Reflection & Refraction"))  loadFDTDPreset(5);
                     if (ImGui::IsItemHovered()) ImGui::SetTooltip(
                         "Normal-incidence plane wave hitting an eps_r=4 dielectric.\n"
-                        "Reflected wave (~11% power) travels back in free space.\n"
+                        "Reflected wave (~11%% power) travels back in free space.\n"
                         "Transmitted wave has half the wavelength (n=2).\n"
                         "Module 3: Fresnel coefficients, Snell's law.");
                     if (ImGui::MenuItem("FDTD: Skin Depth in Conductor"))  loadFDTDPreset(6);
@@ -2250,7 +2375,7 @@ int main() {
                 ImGui::EndMenu();
             }
             if (ImGui::BeginMenu("Help")) {
-                ImGui::TextColored({0.50f,0.82f,1.0f,1.0f}, "Coordinate EM Simulator");
+                ImGui::TextColored({0.50f,0.82f,1.0f,1.0f}, "Coordinate");
                 ImGui::TextDisabled("EM Field Visualizer & Simulator");
                 ImGui::Separator();
                 ImGui::TextDisabled("Right-drag       Orbit camera");
@@ -2712,7 +2837,7 @@ int main() {
                         ImGui::Text("\xce\xa6 = %.4e V\xc2\xb7m", gaussSurface.flux);
                         ImGui::Text("Q = %.4e C", gaussSurface.qEnc);
                         const double qabs = std::abs(gaussSurface.qEnc);
-                        if      (qabs > 1e-6)  ImGui::Text("  = %.4f \xce\xbcC", gaussSurface.qEnc * 1e6);
+                        if      (qabs > 1e-6)  ImGui::Text("  = %.4f \xce\xbc" "C", gaussSurface.qEnc * 1e6);
                         else if (qabs > 1e-9)  ImGui::Text("  = %.4f nC",         gaussSurface.qEnc * 1e9);
                         else if (qabs > 1e-12) ImGui::Text("  = %.4f pC",         gaussSurface.qEnc * 1e12);
                         double qActual = 0.0;

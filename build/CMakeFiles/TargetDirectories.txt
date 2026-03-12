@@ -1,3 +1,0 @@
-/home/pyro/Projects/Coordinate/build/CMakeFiles/Coordinate.dir
-/home/pyro/Projects/Coordinate/build/CMakeFiles/edit_cache.dir
-/home/pyro/Projects/Coordinate/build/CMakeFiles/rebuild_cache.dir

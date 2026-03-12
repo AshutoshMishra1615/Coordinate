@@ -194,8 +194,10 @@ void EMSimulation::stepTimeWithForces(double dt) {
     // Compute Lorentz force on each charged/massive object from all other objects.
     // F = q(E + v×B)   →   a = F/mass   →   update velocity, then position.
     // Adaptive sub-stepping: when the Coulomb force spikes near close approach,
-    // we split dt into many small sub-steps and re-sample the field each time,
-    // keeping energy conserved without artificially clamping velocities.
+    // we split dt into many small sub-steps and re-sample the field each time.
+    // A velocity clamp is applied to keep the simulation visually stable
+    // (real physics at these scales would require a proper symplectic integrator).
+    constexpr double kMaxVelocity = 50.0;   // m/s — keeps objects on-screen
     const std::size_t n = objects.size();
     for (std::size_t i = 0; i < n; ++i) {
         SimObject& o = objects[i];
@@ -214,7 +216,7 @@ void EMSimulation::stepTimeWithForces(double dt) {
 
         // More sub-steps when acceleration is large (close approach)
         const int substeps = static_cast<int>(
-            std::clamp(accelMag * dt * dt / 1e-4, 1.0, 200.0));
+            std::clamp(accelMag * dt * dt / 1e-6, 1.0, 4000.0));
         const double subDt = dt / substeps;
 
         for (int s = 0; s < substeps; ++s) {
@@ -226,6 +228,12 @@ void EMSimulation::stepTimeWithForces(double dt) {
             const Vec3 accel = (f.electric + cross(o.velocity, f.magnetic))
                                * o.charge * (1.0 / o.mass);
             o.velocity = o.velocity + accel  * subDt;
+
+            // Clamp velocity to prevent objects from flying off-screen
+            const double speed = o.velocity.length();
+            if (speed > kMaxVelocity)
+                o.velocity = o.velocity * (kMaxVelocity / speed);
+
             o.position = o.position + o.velocity * subDt;
         }
     }

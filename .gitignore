@@ -1,6 +1,11 @@
 # Prerequisites
 *.d
+PRESENTATION_DOCS.md
+PRESENTATION_GUIDE.md
 
+# Build and cache directories
+build/
+.cache/
 # Compiled Object files
 *.slo
 *.lo
