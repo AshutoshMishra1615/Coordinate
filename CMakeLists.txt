@@ -32,3 +32,8 @@ target_link_libraries(Coordinate
     OpenGL::GL
     glfw
 )
+
+# Windows-specific link libraries for native file dialogs
+if(WIN32)
+    target_link_libraries(Coordinate comdlg32)
+endif()

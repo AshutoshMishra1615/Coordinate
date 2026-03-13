@@ -1,7 +1,9 @@
 #pragma once
 #include <string>
 
-// Native file-picker dialogs (Linux: zenity / kdialog; falls back to console).
+// Cross-platform native file-picker dialogs.
+//   Windows : Win32 GetOpenFileName / GetSaveFileName
+//   Linux   : Python tkinter
 // Returns the chosen path, or empty string if cancelled.
 
 namespace fd {
