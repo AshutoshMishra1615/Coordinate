@@ -768,10 +768,18 @@ void stepTestParticles(std::vector<TestParticle>& particles,
     for (TestParticle& p : particles) {
         if (!p.visible || !p.active) continue;
         const coord::FieldSample fs = sim.sampleAt(p.position);
-        // F = q(E + v×B)
-        const coord::Vec3 force =
-            (fs.electric + cross(p.velocity, fs.magnetic)) * p.charge;
-        p.velocity = p.velocity + force * (dt / p.mass);
+        // Boris push — symplectic integrator that conserves energy in magnetic fields
+        const double qOverM = p.charge / p.mass;
+        // Half electric kick
+        const coord::Vec3 halfEImpulse = fs.electric * (qOverM * 0.5 * dt);
+        const coord::Vec3 vMinus = p.velocity + halfEImpulse;
+        // Magnetic rotation
+        const coord::Vec3 t = fs.magnetic * (qOverM * 0.5 * dt);
+        const coord::Vec3 vPrime = vMinus + cross(vMinus, t);
+        const double s = 2.0 / (1.0 + dot(t, t));
+        const coord::Vec3 vPlus = vMinus + cross(vPrime, t) * s;
+        // Second half electric kick
+        p.velocity = vPlus + halfEImpulse;
         p.position = p.position + p.velocity * dt;
         p.trail.push_back(p.position);
         while (static_cast<int>(p.trail.size()) > p.maxTrail)
