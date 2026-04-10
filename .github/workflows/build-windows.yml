@@ -1,0 +1,38 @@
+name: Build Windows Executable
+
+on:
+  push:
+    branches: [ "master", "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+
+    - name: Integrate vcpkg
+      run: |
+        vcpkg install glfw3:x64-windows opengl:x64-windows
+        vcpkg integrate install
+
+    - name: Configure CMake
+      run: cmake -B build -DCMAKE_TOOLCHAIN_FILE="C:/vcpkg/scripts/buildsystems/vcpkg.cmake" -DCMAKE_BUILD_TYPE=Release
+
+    - name: Build Project
+      run: cmake --build build --config Release
+
+    - name: Prepare Artifact Folder
+      run: |
+        mkdir ReleaseApp
+        copy build\Release\Coordinate.exe ReleaseApp\
+        # vcpkg usually copies DLLs to the build/Release folder
+        copy build\Release\*.dll ReleaseApp\ || echo "No DLLs found"
+
+    - name: Upload Windows Executable
+      uses: actions/upload-artifact@v4
+      with:
+        name: Coordinate-Windows-EXE
+        path: ReleaseApp\

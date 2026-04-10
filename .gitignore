@@ -11,11 +11,10 @@ build/
 *.lo
 *.o
 *.obj
-
+agent.md
 # Precompiled Headers
 *.gch
 *.pch
-
 # Linker files
 *.ilk
 
